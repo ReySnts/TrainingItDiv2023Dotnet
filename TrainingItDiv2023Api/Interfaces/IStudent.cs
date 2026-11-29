@@ -2,8 +2,6 @@
 {
     public interface IStudent
     {
-        public int Id { get; }
-
         public string Name { get; }
 
         public DateTime DateBirth { get; }
