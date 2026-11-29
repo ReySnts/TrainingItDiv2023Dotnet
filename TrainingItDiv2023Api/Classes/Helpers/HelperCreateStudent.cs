@@ -13,30 +13,43 @@ namespace TrainingItDiv2023Api.Classes.Helpers
 
         public IStatus Create(IStudent input, int codeEmpty = 204, int codeNotFound = 404)
         {
-            var arg2 = new Status();
+            var status = new Status();
+            var cannotBeEmpty = " cannot be empty!";
 
-            SetStatus(arg1: input, arg2, arg3: codeEmpty, arg4: "Input cannot be empty!");
+            SetStatus(arg1: input, arg2: status, arg3: codeEmpty, arg4: "Input" + cannotBeEmpty);
 
             if (input != null)
             {
-                var gender = dbSchool.Gender.FirstOrDefault(predicate: item => item.Id == input.IdGender);
-                var religion = dbSchool.Religion.FirstOrDefault(predicate: item => item.Id == input.IdReligion);
+                var idGender = input.IdGender;
+                var idReligion = input.IdReligion;
 
-                SetStatus(arg1: gender, arg2, arg3: codeNotFound, arg4: "Gender not found!");
-                SetStatus(arg1: religion, arg2, arg3: codeNotFound, arg4: "Religion not found!");
-                SetStatus(arg1: input.Name, arg2, arg3: codeEmpty, arg4: "Name cannot be empty!");
-                SetStatus(arg1: input.Email, arg2, arg3: codeEmpty, arg4: "Email cannot be empty!");
-                SetStatus(arg1: input.Address, arg2, arg3: codeEmpty, arg4: "Address cannot be empty!");
+                var gender = dbSchool.Gender.FirstOrDefault(predicate: item => item.Id == idGender);
+                var religion = dbSchool.Religion.FirstOrDefault(predicate: item => item.Id == idReligion);
 
-                if (input.DateBirth == DateTime.MinValue) arg2.Set(code: codeEmpty, message: "Date of Birth cannot be empty!");
+                var notFound = " not found!";
 
-                var entity = new Student() { Name = input.Name, DateBirth = input.DateBirth, IdGender = input.IdGender, IdReligion = input.IdReligion, Email = input.Email, Address = input.Address };
+                SetStatus(arg1: gender, arg2: status, arg3: codeNotFound, arg4: "Gender" + notFound);
+                SetStatus(arg1: religion, arg2: status, arg3: codeNotFound, arg4: "Religion" + notFound);
+
+                var name = input.Name;
+                var email = input.Email;
+                var address = input.Address;
+
+                SetStatus(arg1: name, arg2: status, arg3: codeEmpty, arg4: "Name" + cannotBeEmpty);
+                SetStatus(arg1: email, arg2: status, arg3: codeEmpty, arg4: "Email" + cannotBeEmpty);
+                SetStatus(arg1: address, arg2: status, arg3: codeEmpty, arg4: "Address" + cannotBeEmpty);
+
+                var dateBirth = input.DateBirth;
+
+                if (dateBirth == DateTime.MinValue) status.Set(code: codeEmpty, message: "Date of Birth" + cannotBeEmpty);
+
+                var entity = new Student() { Name = name, DateBirth = dateBirth, IdGender = idGender, IdReligion = idReligion, Email = email, Address = address };
 
                 dbSchool.Student.Add(entity);
                 dbSchool.SaveChanges();
             }
 
-            return arg2;
+            return status;
         }
     }
 }
